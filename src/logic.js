@@ -1538,7 +1538,7 @@ export const sombreroDeBot = i => SOMBREROS_BOTS[i % SOMBREROS_BOTS.length];
 // ---------- 🤖 El bot guía: un cubito que te sigue y te explica el juego ----------
 // Lo que dice cuando pulsas «¿Cómo juego?» (en el celular no hay teclas: nombra los botones)
 export const GUIA_COMO = {
-  teclado: 'Para moverte usa WASD, las flechas izquierda/derecha (o arrastrar el mouse) para mover la cámara, y ESPACIO para saltar. Extra: P = tienda · E = usar (dormir en tu cama de noche, la tienda de estilo detrás de tu casa, el armario de tu casa) · V = primera persona · clic = láser · ENTER = abrir o cerrar este diálogo · H = esconderme o llamarme · C = cambiar mi color. Para guardar, pulsa el botón verde GUARDAR.',
+  teclado: 'Para moverte usa WASD, las flechas (o arrastrar el mouse) para mover la cámara: izquierda/derecha la giran y arriba/abajo la suben o la bajan, y ESPACIO para saltar. Extra: P = tienda · E = usar (dormir en tu cama de noche, la tienda de estilo detrás de tu casa, el armario de tu casa) · V = primera persona · clic = láser · ENTER = abrir o cerrar este diálogo · H = esconderme o llamarme · C = cambiar mi color. Para guardar, pulsa el botón verde GUARDAR.',
   touch: 'Para moverte usa el círculo de abajo a la izquierda, arrastra el dedo (o el círculo CÁMARA) para mover la cámara, y toca SALTAR para saltar. Los botones de la derecha sirven para usar cosas (el de 🤖 Guía abre o cierra este diálogo). Para guardar, toca GUARDAR.',
 };
 // Lo que dice cuando pulsas «¿Qué tengo que hacer?», según dónde estás (un resumen cortito de cada lugar)

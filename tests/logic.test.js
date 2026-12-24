@@ -1513,7 +1513,7 @@ describe('🌳 pasto, árboles y mini sombreros', () => {
 describe('🤖 bot guía', () => {
   it('«¿Cómo juego?» explica WASD, las flechas y ESPACIO', () => {
     expect(GUIA_COMO.teclado).toContain('WASD');
-    expect(GUIA_COMO.teclado).toContain('flechas izquierda/derecha');
+    expect(GUIA_COMO.teclado).toContain('arriba/abajo la suben o la bajan');
     expect(GUIA_COMO.teclado).toContain('ESPACIO');
   });
   it('en el mundo normal explica el objetivo: monedas y mejoras', () => {
