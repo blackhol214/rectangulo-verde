@@ -380,6 +380,22 @@
   #ajustesPanel .botones .etq { font-size:14px; }
   #ajComodo.btnComic { --c:#5fe0b7; --r:-2deg; }
   #ajReset.btnComic { --c:#ffffff; --r:2deg; }
+  /* 🎨 El menú del bot de texturas (Shift): grande y llamativo, estilo cómic */
+  #texMenu { position:fixed; inset:0; z-index:26; display:grid; place-items:center; padding:16px; background:radial-gradient(circle, rgba(255,214,10,.25), rgba(10,10,30,.7)); }
+  #texMenu .caja { width:min(720px, 100%); max-height:calc(100% - 20px); overflow:auto; box-sizing:border-box; padding:18px 18px 20px; border:4px solid #111; border-radius:20px; background:#fff7d6; box-shadow:8px 8px 0 #111; transform:rotate(-1deg); }
+  #texMenu h2 { margin:0; font:italic 900 34px/1 "Arial Black", Impact, sans-serif; color:#ff5fa2; letter-spacing:.04em; text-shadow:-2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111, 2px 2px 0 #111, 0 4px 0 #111; }
+  #texMenu p { margin:6px 0 14px; font:700 14px system-ui, sans-serif; color:#3b2a6b; }
+  #texMenu .cartas { display:grid; grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); gap:14px; }
+  #texMenu .carta { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 8px 12px; border:3px solid #111; border-radius:14px; background:#fff; box-shadow:4px 4px 0 #111; cursor:pointer; transform:rotate(var(--r, -2deg)); transition:transform .08s; font:inherit; color:#111; touch-action:manipulation; }
+  #texMenu .carta:nth-child(even) { --r:2deg; }
+  #texMenu .carta:hover { transform:rotate(var(--r)) scale(1.06); }
+  #texMenu .carta.puesto { background:#ffd60a; box-shadow:4px 4px 0 #111, 0 0 0 4px #ff5fa2; }
+  #texMenu .carta canvas { width:88px; height:88px; border:3px solid #111; border-radius:12px; image-rendering:auto; }
+  #texMenu .carta.pixel canvas { image-rendering:pixelated; }
+  #texMenu .carta b { font:italic 900 16px/1 "Arial Black", Impact, sans-serif; text-transform:uppercase; }
+  #texMenu .carta small { font:600 12px/1.2 system-ui, sans-serif; color:#4a3f7a; text-align:center; }
+  #texMenu .carta kbd { position:absolute; left:-10px; top:-10px; width:28px; height:28px; display:grid; place-items:center; border:3px solid #111; border-radius:50%; background:#5fe0b7; font:900 15px system-ui, sans-serif; }
+  #touchActions .btnComic[data-act="texturas"] { --c:#ff5fa2; }
 </style>
 </head>
 <body>
@@ -457,7 +473,13 @@
   </div>
 </div>
 <div id="naveLista" hidden><div class="nave-barra" title="Tareas de toda la tripulación"><i id="naveBarra"></i></div><ul id="naveTareas"></ul><button type="button" id="naveLuces" hidden>💡 Apagar luces (Z)</button></div>
+<div id="texMenu" hidden role="dialog" aria-modal="true" aria-labelledby="texTitulo"><div class="caja">
+  <h2 id="texTitulo">TEXTURAS</h2>
+  <p>El bot de texturas cambia cómo se ve TODO el mundo (el juego sigue igual). Elige con 1-6 o tocando · Shift o Esc para cerrar</p>
+  <div class="cartas" id="texCartas"></div>
+</div></div>
 <div id="touchActions">
+  <button type="button" class="btnComic" data-act="texturas"><span class="ico" data-ico="pincel"></span><span class="etq">Texturas</span></button>
   <button type="button" class="btnComic shop" data-act="shop"><span class="ico" data-ico="carrito"></span><span class="etq">Tienda</span></button>
   <button type="button" class="btnComic" data-act="guia"><span class="ico" data-ico="robot"></span><span class="etq">Guía</span></button>
   <button type="button" class="btnComic" data-act="wardrobe" hidden><span class="ico" data-ico="camiseta"></span><span class="etq">Armario</span></button>
@@ -607,10 +629,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
 import { MINIGAMES, minigameOrigin, MAZE, generateMaze, pickMaze, pickLemon, clampToArea, CRATES, crateOutside, GARDEN, flowerTired, MEDIUM_HOUSE, insideRect, detourAround, INVERTED, INVERTED_K, minigameDef, fleeCoin, ESCUELA, ESCUELA_K, SANDBOX_K, enElHoyo, zonaRara, ZONA_RARA, HOYO, escuelaSiguiente, escuelaMezclar, SALON, salonSillas, sillaCercana, faseDeLuz, ARENA_AN, ARENA_AN_X, TERRENO_X, salidaAN, centroArenaAN, plataformasAN, desplazamientoAN, portalesAN, portalCerca, TERRENOS, CARROS, CARRO, carroPos, partesCarro, TORTUGAS, TORTUGA, tortugaPos, partesTortuga, arrastreDe, girarAlrededor, CARRERA, PISTA_CARRERA, posPlatCarrera, punoEn, golpePuno, golpeBarra, salidaCarrera, enMetaCarrera, seCayoCarrera, puestosCarrera, origenCarrera, SILLA_CARRERA, CARRERA_X, puertasReales, lugaresPuertas, vientoTubo, golpeObstaculoCarrera, puedeRecibirGolpe, GOLPE_PAUSA_MS, NAVE_X, NAVE, SALAS_NAVE, SALIDA_NAVE, INICIO_NAVE, salaNaveEn, puertasNave, paredesNave, rutaNave, SILLA_NAVE, PROPS_NAVE, TAREAS_NAVE, tareaNave, BOTON_REUNION, ESCOTILLAS_NAVE, siguienteEscotilla, ACCION_NAVE, APAGON, puedeApagar, cercaDe, puntoLibreNave, repartirTareas, progresoNave, marcarTarea, sabotearTarea, resultadoNave, elegirImpostor, veFantasmas, hayTestigos, accionNaveE, puestosReunion, COLORES_CABLES, nuevosCables, unirCable, cablesListos, VIRUS, MALEZA, sembrar, multiplicar, nuevasPlantas, plantasListas, MOTOR_CABLES, responderMotor, nuevasMuestras, tocarMuestra, muestrasListas, nuevaComida, sacarHongo, comidaLista, PARTES_CAMILLA, nuevasCamillas, arreglarParte, camillaLista, limpiarChat, puedeEscribir, chatVisible, VOTACION, contarVotos, mensajeExpulsion, puedeBotonReunion, maxBots, MIN_TAREA_NAVE, elegirImpostores, impostoresPara, cajaEspectadorSP, moverEspectador, ESPECTADOR_SP, encontradoSolo, BOTS_SOLO, BOTS_MIN, BOTS_MAX, BOTS_POR_MODO, limitarBots, leerBots, rosterBots, rumboDeMovimiento, CALIDADES, leerCalidad, leerNivel, siguienteCalidad, calidadInicial, bajarCalidad, leerEstilo, golpeGuardian, GUARDIAN, temporadaDe, TEMPORADAS, particulaEstacion, MUSICAS, midiAFrecuencia, lugarMusica, intensidadMusica, compasMusica, siguienteVolumen, leerVolumen, CORREDOR_CARRERA, PARED, siguienteCheckpoint, SPLEEF, SPLEEF_X, SILLA_SPLEEF, capaY, HEXES, hexEn, hundido, hexSolido, hexSeVe, pisoSpleef, salidaSpleef, fueraSpleef, capaDe, origenSpleef, cajasPieza, escaleraCanasta, cajasTerreno, escondites, BOT_ESC, botVe, ordenEscondites, cercaDeLaProfe, preguntasDeLaClase, escaparHTML, NO_MIRES, torreNoMires, seededRandom, debeReaparecer, GUIA_COMO, textoQueHago, lugarDelGuia, GUIA_COLORES, siguienteColorGuia, lugaresArboles, lugaresPasto, libreDePasto, ARBOLES, sombreroDeBot, ETAPAS, etapaDe, cajasDe, decoracionTorre, ovniDesplazamiento, HIELO, deslizar, puedeDobleSalto, gastarBateria, cargarBateria, hayBateria, BATERIA, ganaSpooky, ojosMilOjos, OJO_MIL, SPOOKY, sumarTiempoSpooky, DISFRACES, disfrazById, comprarDisfraz, ponerDisfraz, TIENDA_HALLOWEEN, cercaDelVendedor, letrerosEtapas, elegirObjetivoAN, meAburro, MOTIVACION_AN, reboteCaminar, estaCaminando, volumenPasos, puedeAvisar, AVISO_LASER, botSpeedAfter, DROPPER, dropperLayers, dropperPad, DOLPHINS, dolphinLane, dolphinLeap, VILLAGE, villageDoor, VILLAGE_HOUSE, wallPieces, insideVillageHouse, villageBed, villageEntrance, villageExit, TASKS, tasksForDay, taskSpot, taskReady, cloudPath, CLOUD_SIZE, TREES, treeCircles, METEORS, meteorSpot, HOUSE_VISIT_CHANCE, HOUSE_VISIT, RED_BUTTON, RED_BUTTON_HOUSE, PARKOUR, parkourStep, parkourSize, LAVA, lavaHeight, followTrail, SWINGS, swingAngle, SLIDE, slidePoint, distanceGain, distanceCutoff, STYLE_STALL, BOT_COLORS, BOT_SCALE, MINIGAME_BOT_SCALE, BOT_MIN_Z, randomBotTarget, noteFrequency, COIN_NOTES, ambientVolume, bitcrush, footstepInterval, COSMETICS, DEFAULT_COLOR, emptyStyle, toggleEquip, cosmeticById, blasterStats, mountainRing, MOUNTAIN_WALL_INSET, ASSIST_SPEED_MAX, BIG_HOUSE, BASEMENT, STAIRWELL, groundHeight, slabPieces, FACTORY, factoryLineSlot, squashStretch, ACHIEVEMENTS, achievementById, coinAchievementsFor, TROPHY_TABLE, trophySpot, missingFor, canAfford, collideWalls, extraLineSlot, MAIN_LINES, MAX_EXTRA_BOX_LINES, MAX_EXTRA_BAG_LINES, saveKey, serializeSave, parseSave, advanceOnBelt, beltItemIsBox, beltItemY, beltSpeed, productReward, nearestIndex, assistantSpeed, moveAndCollide, boxHit,
-         upgradePrice, fmt, sunElevation, clockText, hourToPhase, launchSpeedForHeight } from './src/logic.js?v=2026-12-24-botones-comic'; // cambiar la versión al cambiar logic.js: así el navegador nunca usa una copia vieja
-import { NOMBRE_SALA, cerebrosNuevos, proximoCerebro, pensar, crearEpisodio, pasoEpisodio, semillaIntento, torreSandbox, BUSCADOR_SB, leerCerebros, nombreGuy, claveGuy, NOMBRE_GUY } from './src/ia.js?v=2026-12-24-botones-comic';
-import { VERSION } from './src/version.js?v=2026-12-24-botones-comic';
-import { PUERTO, OFICIAL, leerSala, ENVIOS_POR_SEGUNDO, nuevoSuavizador, agregarMuestra, valoresEn, DIA_SEGUNDOS, lugarMoneda, corto, acercar, acercarAngulo, piezasExplosion, leerPreguntas, revisarPreguntas, PROFE, seVen, MG_TORRE, MG_ESCONDIDAS, MG_ATRAPADAS, MG_CARRERA, MG_SPLEEF, MG_NAVE, MG_SOLO, ESC, AN, nuevaRondaAN, pasarAN, explotarAN, empujeAN, mareadoAN, seTocan } from './src/red.js?v=2026-12-24-botones-comic';
+         upgradePrice, fmt, sunElevation, clockText, hourToPhase, launchSpeedForHeight } from './src/logic.js?v=2026-12-24-texturas-mezcla3'; // cambiar la versión al cambiar logic.js: así el navegador nunca usa una copia vieja
+import { NOMBRE_SALA, cerebrosNuevos, proximoCerebro, pensar, crearEpisodio, pasoEpisodio, semillaIntento, torreSandbox, BUSCADOR_SB, leerCerebros, nombreGuy, claveGuy, NOMBRE_GUY } from './src/ia.js?v=2026-12-24-texturas-mezcla3';
+import { VERSION } from './src/version.js?v=2026-12-24-texturas-mezcla3';
+import { PACKS, leerPack, packDeTecla, aplicarPack, lienzoMuestra } from './src/texturas.js?v=2026-12-24-texturas-mezcla3';
+import { PUERTO, OFICIAL, leerSala, ENVIOS_POR_SEGUNDO, nuevoSuavizador, agregarMuestra, valoresEn, DIA_SEGUNDOS, lugarMoneda, corto, acercar, acercarAngulo, piezasExplosion, leerPreguntas, revisarPreguntas, PROFE, seVen, MG_TORRE, MG_ESCONDIDAS, MG_ATRAPADAS, MG_CARRERA, MG_SPLEEF, MG_NAVE, MG_SOLO, ESC, AN, nuevaRondaAN, pasarAN, explotarAN, empujeAN, mareadoAN, seTocan } from './src/red.js?v=2026-12-24-texturas-mezcla3';
 // 🔣 Símbolos de los botones cómic (como en Color Dragons): dibujados con líneas en un cuadrito de 24×24, nada de emojis
 const ENGRANAJE = (() => {
   const pts = [];
@@ -640,6 +663,7 @@ const ICONOS = {
   pregunta: 'M4 5h16v11H9l-5 4z M10 8.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.3 M12 13.5h.01',
   nube: 'M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 0 9z',
   reiniciar: 'M4 12a8 8 0 1 0 2.5-5.8 M4 4v5h5',
+  pincel: 'M14 4l6 6-8 8-6-6z M6 12l-2.5 2.5a2.5 2.5 0 0 0 0 3.5l.5.5a2.5 2.5 0 0 0 3.5 0L10 16',
 };
 const svgIcono = nombre => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONOS[nombre] || ''}"/></svg>`;
 const sinEmoji = t => String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim();
@@ -1108,6 +1132,7 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
     if (!loginEl.hidden) return;                 // en la pantalla de inicio: solo se escribe el usuario
     if (MG.state && MG.state.fase === 'nave' && naveAbierta()) { if (e.code === 'Escape' && !naveTareaEl.hidden) cerrarTareaNave(); return; }   // 🚀 un panel de la nave abierto (tarea, cartel, reunión): las teclas son para el panel
     if (e.target && e.target.id === 'sbNombreInput') { if (e.code === 'Escape') abrirPanelSB(false); return; }   // escribiendo el nombre de tu bot del sandbox (las teclas no te mueven)
+    if (!texMenuEl.hidden) { texturasTecla(e); return; }   // 🎨 con el menú de texturas abierto, las teclas son para elegir
     if (e.code === 'Escape' && !sbEl.hidden) { abrirPanelSB(false); return; }   // Esc cierra la tarjeta del sandbox
     // En el sandbox, mirando Escondidas: 1 = salón, 2 = habitación, 3 = cocina (aquí esas teclas no hacen nada más)
     if (MG.active === MODES.sandbox && MG.state.fase === 'sala' && MG.state.sb && MG.state.sb.sala === 'escondidas' && !e.repeat) {
@@ -1124,6 +1149,7 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
     if (!shopEl.hidden) { if (e.code === 'Escape') toggleShop(false); return; }
     const openPanel = document.querySelector('.panel:not([hidden])');
     if (openPanel) { if ((e.code === 'Escape' || e.code === 'KeyE') && !e.repeat) closePanels(); return; }
+    if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) { abrirTexturas(true); return; }   // 🎨 Shift: el menú del bot de texturas
     keys[e.code] = true;
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     if (e.code === 'KeyV' && !e.repeat) setFirstPerson(!firstPerson);
@@ -7193,6 +7219,7 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
     b.addEventListener('click', () => {
       const act = b.dataset.act;
       if (act === 'shop') toggleShop();
+      else if (act === 'texturas') abrirTexturas(true);
       else if (act === 'guia') guiaDialogo(guiaEl.hidden);
       else if (act === 'red') tryRedButton();
       else if (act === 'stall' || act === 'wardrobe') tryStyleInteract();
@@ -7207,6 +7234,7 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
     const panelOpen = !shopEl.hidden || !!document.querySelector('.panel:not([hidden])');
     const show = {
       shop: !MG.active && !panelOpen,
+      texturas: !panelOpen && texMenuEl.hidden,
       red: !MG.active && !panelOpen && nearRedButton(),
       stall: !MG.active && !panelOpen && nearStall(),
       wardrobe: !MG.active && !panelOpen && nearWardrobe(),
@@ -8432,6 +8460,90 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
   document.getElementById('guiaQue').addEventListener('click', e => { guiaDecir('guiaQue'); e.currentTarget.blur(); });
   document.getElementById('guiaColor').addEventListener('click', e => { guiaCambiarColor(); e.currentTarget.blur(); });
   document.getElementById('guiaCerrar').addEventListener('click', () => { guiaEl.hidden = true; });
+  // 🎨 EL BOT DE TEXTURAS (diseño de Mathias): otro bot, que flota al otro lado del bot guía. Es una CAJA DE CARTÓN
+  // con manchas de pintura encima (que chorrean por los lados). Con Shift abre su menú.
+  const botTex = (() => {
+    const L = 0.6, PINTURAS = ['#ff5fa2', '#ffd60a', '#3d8bff', '#5fe0b7', '#b07cff', '#ff8a3d'];
+    const cara = arriba => {   // el dibujo de una cara: cartón, cinta y pintura (arriba: manchas grandes · a los lados: chorreones)
+      const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+      // cartón como la foto de Mathias: café clarito parejo, bordes un poquito más oscuros y una etiquetita
+      const fondo = g.createRadialGradient(64, 64, 20, 64, 64, 95); fondo.addColorStop(0, '#d2a56d'); fondo.addColorStop(1, '#b88a52');
+      g.fillStyle = fondo; g.fillRect(0, 0, 128, 128);
+      if (!arriba) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(16, 74, 26, 30); }   // la etiquetita
+      else { g.strokeStyle = 'rgba(110,75,40,0.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 64); g.lineTo(128, 64); g.stroke(); }   // la raya donde se juntan las tapas
+      const r = (() => { let n = arriba ? 7 : 3; return () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646; })();
+      for (let i = 0; i < (arriba ? 6 : 3); i++) {
+        g.fillStyle = PINTURAS[Math.floor(r() * PINTURAS.length)];
+        const x = 10 + r() * 108, y = arriba ? 10 + r() * 108 : 0, rad = arriba ? 12 + r() * 14 : 7 + r() * 6;
+        if (arriba) {   // una mancha con gotitas alrededor
+          g.beginPath(); for (let k = 0; k < 14; k++) { const ang = (k / 14) * Math.PI * 2, rr = rad * (0.7 + r() * 0.5); g.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr); } g.fill();
+          for (let k = 0; k < 4; k++) { const ang = r() * Math.PI * 2, rr = rad + 4 + r() * 8; g.beginPath(); g.arc(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, 1.5 + r() * 2.5, 0, Math.PI * 2); g.fill(); }
+        } else {        // un chorreón que baja desde arriba
+          const largo = 25 + r() * 60; g.fillRect(x - rad / 2, 0, rad, largo); g.beginPath(); g.arc(x, largo, rad / 2 + 1, 0, Math.PI * 2); g.fill();
+        }
+      }
+      const t = new THREE.CanvasTexture(c); return new THREE.MeshLambertMaterial({ map: t });
+    };
+    const lado = cara(false), arriba = cara(true), abajo = new THREE.MeshLambertMaterial({ color: 0x9a6a3a });
+    const g = new THREE.Group();
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(L, L * 0.85, L), [lado, lado, arriba, abajo, lado, lado]);
+    g.add(cuerpo);
+    for (const ex of [-0.13, 0.13]) { const e = new THREE.Mesh(eyeGeo, eyeMat); e.scale.set(0.6, 0.6, 0.3); e.position.set(ex, 0.04, L / 2 + 0.01); cuerpo.add(e); }
+    const tapas = [];   // las dos tapas de arriba, abiertitas (se mueven como si hablara)
+    for (const sx of [-1, 1]) {
+      const bis = new THREE.Group(); bis.position.set(sx * L / 2, L * 0.425, 0);
+      const tapa = new THREE.Mesh(new THREE.BoxGeometry(L / 2, 0.02, L * 0.98), lado); tapa.position.x = -sx * L / 4; bis.add(tapa);
+      bis.rotation.z = sx * 0.5; cuerpo.add(bis); tapas.push({ bis, sx });
+    }
+    g.visible = false; scene.add(g);
+    return { obj: g, cuerpo, tapas, t: 0 };
+  })();
+  let packTex = 'normal';
+  try { packTex = leerPack(localStorage.getItem('rv-textura')); } catch (e) {}
+  const texMenuEl = document.getElementById('texMenu'), texCartas = document.getElementById('texCartas');
+  texCartas.innerHTML = PACKS.map((p, i) => `<button type="button" class="carta ${p.id}" data-pack="${p.id}"><kbd>${i + 1}</kbd><span class="muestra"></span><b>${p.nombre}</b><small>${p.desc}</small></button>`).join('');
+  for (const b of texCartas.querySelectorAll('.carta')) {
+    b.querySelector('.muestra').replaceWith(lienzoMuestra(b.dataset.pack));
+    b.addEventListener('click', () => ponerTextura(b.dataset.pack));
+  }
+  function pintarMenuTexturas() { for (const b of texCartas.querySelectorAll('.carta')) b.classList.toggle('puesto', b.dataset.pack === packTex); }
+  function ponerTextura(id, aviso = true) {
+    packTex = leerPack(id);
+    try { localStorage.setItem('rv-textura', packTex); } catch (e) {}
+    aplicarPack(scene, packTex);   // 📢 el mensaje a todos
+    pintarMenuTexturas();
+    if (aviso) showToast(`Texturas: ${PACKS.find(p => p.id === packTex).nombre}`, false, 1400);
+  }
+  function abrirTexturas(on) {
+    texMenuEl.hidden = !on;
+    if (on) { pintarMenuTexturas(); for (const k in keys) keys[k] = false; if (isLocked()) document.exitPointerLock(); }
+  }
+  function texturasTecla(e) {
+    if (e.repeat) return;
+    if (e.code === 'Escape' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { abrirTexturas(false); return; }
+    const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code), id = n && packDeTecla(+n[1]);
+    if (id) ponerTextura(id);
+  }
+  texMenuEl.addEventListener('click', e => { if (e.target === texMenuEl) abrirTexturas(false); });   // tocar afuera de la caja también cierra
+  let texCada = 0;
+  function updateBotTex(dt) {
+    texCada -= dt;
+    if (texCada <= 0) { texCada = 1; aplicarPack(scene, packTex); }   // cada segundo: los objetos nuevos también reciben el mensaje
+    const b = botTex, k = MG.active && MG.active.giant ? 3 : 1;
+    b.obj.visible = guiaVisible;   // aparece y se esconde junto con el bot guía (tecla H)
+    if (!guiaVisible) { b.t = 0; return; }
+    b.t += dt;
+    // Flota a tu IZQUIERDA (el bot guía va a la derecha), subiendo y bajando al revés que él
+    const meta = new THREE.Vector3(ps.pos.x - Math.cos(camYaw) * 1.3 * k, ps.pos.y + (1.8 + Math.sin(b.t * 2.5 + Math.PI) * 0.12) * k, ps.pos.z + Math.sin(camYaw) * 1.3 * k);
+    if (b.t <= dt || b.obj.position.distanceTo(meta) > 25) b.obj.position.copy(meta);
+    else b.obj.position.lerp(meta, Math.min(1, dt * 5));
+    b.obj.scale.setScalar(k);
+    b.obj.rotation.y = camYaw + Math.sin(b.t * 1.3) * 0.25;
+    b.cuerpo.rotation.z = Math.sin(b.t * 2) * 0.08;   // se tambalea un poquito
+    for (const tp of b.tapas) tp.bis.rotation.z = tp.sx * (0.5 + Math.sin(b.t * 3 + tp.sx) * 0.25);   // las tapas aletean
+  }
+  ponerTextura(packTex, false);
+  if (/[?&]debug\b/.test(location.search)) window.rvTex = { scene, ponerTextura };   // (para probar)
   const guiaMeta = new THREE.Vector3();
   function updateGuia(dt) {
     if (!guiaVisible) return;
@@ -8779,7 +8891,7 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
       if (firstPerson) fpPitch = Math.min(1.3, Math.max(-1.3, fpPitch - camJoy.y * 1.6 * sensGiro() * dt));
       else camPitch = Math.min(1.2, Math.max(0.1, camPitch + camJoy.y * 1.2 * sensGiro() * dt));
     }
-    const busy = sleepLeft > 0 || !shopEl.hidden || !loginEl.hidden || !!document.querySelector('.panel:not([hidden])');
+    const busy = sleepLeft > 0 || !shopEl.hidden || !loginEl.hidden || !texMenuEl.hidden || !!document.querySelector('.panel:not([hidden])');
     if (busy || red.aturdido > 0 || (MG.active && MG.active.noMove)) fx = fz = 0; // dormido, en una tienda, en el armario, eligiendo usuario, aturdido o sin batería no te mueves
     const len = Math.hypot(fx, fz);
     let moving = false, qx = 0, qz = 0;   // qx, qz: la velocidad a la que quieres ir
@@ -8833,6 +8945,7 @@ for (const el of document.querySelectorAll('.btnComic [data-ico]')) el.innerHTML
     updateVillage(dt);
     updateMinigame(dt);
     updateGuia(dt);
+    updateBotTex(dt);
     if (!halloweenEl.hidden && !(MG.active === MODES.escuela && MG.state.fase === 'salon')) halloweenEl.hidden = true;   // (si empezó una ronda o saliste, la tienda se cierra)
     animarDisfraces(t); animarVendedor(dt);   // 🎃 los ojos que parpadean, la sábana que flota y el fantasma de la tienda
     updateAnillo(dt);
