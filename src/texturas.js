@@ -231,7 +231,7 @@ const SIRVE = m => m && (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.i
 // 🟢 Formas redondeadas (plastilina y peluche, idea de Mathias): cada caja se cambia por una caja con las esquinas redondas
 // y muchos puntitos (así se puede arrugar). Solo se ve distinta: los choques del juego siguen usando la caja de siempre.
 const REDONDEA = { plastilina: 0.3, peluche: 0.3, carton: 0.08 };   // qué tan redondas (el cartón: apenas gastadas)
-const redondas = new Map();   // una sola caja redonda por cada caja original (las que se repiten se comparten)
+const redondas = new Map(), deRedonda = new WeakMap();   // una sola caja redonda por cada caja original (las que se repiten se comparten)
 function cajaRedonda(geo, cuanto) {
   const clave = geo.uuid + cuanto;
   if (redondas.has(clave)) return redondas.get(clave);
@@ -248,19 +248,23 @@ function cajaRedonda(geo, cuanto) {
   }
   nueva.computeBoundingSphere(); nueva.computeBoundingBox();
   nueva.userData.redonda = true;
+  deRedonda.set(nueva, geo);   // cada caja redonda recuerda de qué caja salió
   redondas.set(clave, nueva);
   return nueva;
 }
+// 🐛 La forma original se guarda aquí y NO en userData: cuando el juego copia un objeto (clone), Three.js copia su
+// userData como texto, y la copia se quedaba con una forma falsa (solo texto) que rompía todo al cambiar de textura.
+const originales = new WeakMap();
 function formaPack(o, id, compartido) {
   const mat = Array.isArray(o.material) ? o.material[0] : o.material, e = o.matrixWorld.elements;
   // en la mezcla, la forma va con el estilo que le tocó (por lugar si el material es compartido, si no por el material)
   const estilo = id !== 'mezcla' ? id : compartido ? estiloPorLugar(e[12], e[13], e[14]) : estiloDeMezcla(mat && mat.uuid);
   if (o.userData.packGeo === estilo) return;
   o.userData.packGeo = estilo;
-  const g0 = o.userData.geoOriginal, mia = g0 && o.geometry.userData.redonda;   // (si el juego le cambió la forma después, manda la del juego)
+  const g0 = originales.get(o) || deRedonda.get(o.geometry), mia = g0 && o.geometry.userData.redonda;   // (si el juego le cambió la forma después, manda la del juego)
   const original = mia ? g0 : o.geometry;
-  if (REDONDEA[estilo] && original.type === 'BoxGeometry' && original.parameters) { o.userData.geoOriginal = original; o.geometry = cajaRedonda(original, REDONDEA[estilo]); }
-  else { if (mia) o.geometry = g0; delete o.userData.geoOriginal; }
+  if (REDONDEA[estilo] && original.type === 'BoxGeometry' && original.parameters) { originales.set(o, original); o.geometry = cajaRedonda(original, REDONDEA[estilo]); }
+  else { if (mia) o.geometry = g0; originales.delete(o); }
 }
 // Le manda el mensaje a TODOS los objetos de la escena. Solo cambia los que todavía no tienen el paquete puesto
 // (por eso se puede llamar seguido: así los objetos que aparecen después también cambian). Devuelve cuántos cambió.
